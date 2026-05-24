@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Yashmiq Chat AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+<style>
+:root{
+  --red:#C8102E;--red-d:#8B0C20;--red-l:#E83050;--red-xl:#FF6080;
+  --red-pale:#FFF0F3;--red-pale2:#FFE0E6;
+  --white:#FFFFFF;--off:#FDF8F8;
+  --g100:#F5EDED;--g200:#EAD8DA;--g300:#D0BCBE;--g400:#B09698;
+  --g500:#8A6A6C;--g700:#5A3436;--g800:#3A2020;--g900:#1E0E0E;
+  --sh-sm:0 2px 8px rgba(200,16,46,.10);
+  --sh-md:0 6px 24px rgba(200,16,46,.15);
+  --sh-lg:0 16px 48px rgba(200,16,46,.22);
+  --radius:16px;
+  --font-size:15px;
+}
+[data-theme="dark"]{
+  --white:#1A0A0A;--off:#140808;
+  --g100:#2A1010;--g200:#3A1818;--g300:#4A2020;--g400:#6A3232;
+  --g500:#9A6060;--g700:#C09090;--g800:#E0C0C0;--g900:#F5ECEC;
+  --red-pale:#2A0810;--red-pale2:#3A0C18;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--off);color:var(--g800);
+  display:flex;flex-direction:column;
+  font-size:var(--font-size);
+  transition:background .3s,color .3s;
+}
+
+/* ════ HEADER ════ */
+header{
+  background:var(--white);
+  border-bottom:2.5px solid var(--red);
+  padding:0 20px;height:62px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:var(--sh-sm);flex-shrink:0;z-index:100;
+  transition:background .3s;
+}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{
+  width:38px;height:38px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--red) 0%,var(--red-l) 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--sh-sm);
+  animation:pulse 3s ease-in-out infinite;
+}
+.logo svg{width:20px;height:20px;fill:#fff}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,.35)}50%{box-shadow:0 0 0 7px rgba(200,16,46,0)}}
+.brand-text{line-height:1.1}
+.brand-name{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:900;color:var(--red-d);letter-spacing:-.3px}
+.brand-sub{font-size:.68rem;color:var(--g500);font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+.header-right{display:flex;align-items:center;gap:8px}
+.status-pill{
+  display:flex;align-items:center;gap:5px;
+  background:var(--red-pale);border:1px solid rgba(200,16,46,.2);
+  border-radius:20px;padding:4px 11px;
+  font-size:.72rem;font-weight:600;color:var(--red-d);
+}
+.dot{width:6px;height:6px;border-radius:50%;background:#22C55E;animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.icon-btn{
+  width:36px;height:36px;border-radius:10px;
+  background:none;border:1.5px solid var(--g200);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--g500);
+  transition:all .2s;
+}
+.icon-btn:hover{border-color:var(--red);color:var(--red);background:var(--red-pale)}
+.icon-btn svg{width:17px;height:17px}
+
+/* ════ LAYOUT ════ */
+.app-body{display:flex;flex:1;overflow:hidden;position:relative}
+
+/* ════ SETTINGS PANEL ════ */
+.settings-panel{
+  width:300px;flex-shrink:0;
+  background:var(--white);
+  border-right:2px solid var(--g100);
+  display:flex;flex-direction:column;
+  overflow-y:auto;
+  transform:translateX(-100%);
+  position:absolute;top:0;left:0;bottom:0;z-index:50;
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  box-shadow:var(--sh-lg);
+}
+.settings-panel.open{transform:translateX(0)}
+.settings-panel::-webkit-scrollbar{width:4px}
+.settings-panel::-webkit-scrollbar-thumb{background:var(--red-pale2);border-radius:4px}
+.sp-header{
+  padding:18px 20px 14px;
+  border-bottom:1.5px solid var(--g100);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.sp-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--red-d)}
+.sp-close{background:none;border:none;cursor:pointer;color:var(--g400);padding:4px;border-radius:6px;transition:color .2s}
+.sp-close:hover{color:var(--red)}
+.sp-close svg{width:18px;height:18px;display:block}
+.sp-body{padding:16px 20px;display:flex;flex-direction:column;gap:20px;flex:1}
+.sp-section{display:flex;flex-direction:column;gap:10px}
+.sp-label{font-size:.72rem;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px}
+.sp-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sp-row-label{font-size:.88rem;color:var(--g700);font-weight:500}
+.sp-row-sub{font-size:.75rem;color:var(--g400)}
+.sp-select{
+  background:var(--g100);border:1.5px solid var(--g200);
+  border-radius:8px;padding:6px 10px;
+  font-size:.83rem;font-family:'DM Sans',sans-serif;
+  color:var(--g800);cursor:pointer;outline:none;
+  transition:border-color .2s;
+}
+.sp-select:focus{border-color:var(--red)}
+.sp-range{
+  -webkit-appearance:none;appearance:none;
+  width:110px;height:5px;border-radius:5px;
+  background:linear-gradient(to right,var(--red) 0%,var(--red) var(--pct,50%),var(--g200) var(--pct,50%));
+  outline:none;cursor:pointer;
+}
+.sp-range::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;
+  border-radius:50%;background:var(--red);border:2px solid #fff;
+  box-shadow:0 1px 4px rgba(200,16,46,.4);
+}
+.sp-range-val{font-size:.8rem;color:var(--red-d);font-weight:600;min-width:28px;text-align:right}
+/* toggle */
+.toggle{position:relative;width:42px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{
+  position:absolute;inset:0;border-radius:24px;
+  background:var(--g300);cursor:pointer;
+  transition:background .2s;
+}
+.toggle-slider::after{
+  content:'';position:absolute;
+  width:18px;height:18px;border-radius:50%;
+  background:#fff;top:3px;left:3px;
+  transition:transform .2s;
+  box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+.toggle input:checked + .toggle-slider{background:var(--red)}
+.toggle input:checked + .toggle-slider::after{transform:translateX(18px)}
+.sp-divider{border:none;border-top:1.5px solid var(--g100);margin:0}
+.sp-danger-btn{
+  background:none;border:1.5px solid var(--g200);
+  border-radius:10px;padding:9px 14px;
+  font-family:'DM Sans',sans-serif;font-size:.85rem;
+  color:var(--g500);cursor:pointer;
+  display:flex;align-items:center;gap:7px;
+  transition:all .2s;width:100%;
+}
+.sp-danger-btn:hover{border-color:#EF4444;color:#EF4444;background:#FFF5F5}
+.sp-danger-btn svg{width:15px;height:15px}
+.sp-info{
+  font-size:.75rem;color:var(--g400);
+  background:var(--red-pale);border:1px solid var(--red-pale2);
+  border-radius:8px;padding:10px 12px;line-height:1.6;
+}
+.sp-info strong{color:var(--red-d)}
+
+/* ════ CHAT AREA ════ */
+#chat-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#chat-area{
+  flex:1;overflow-y:auto;
+  padding:24px 20px;
+  display:flex;flex-direction:column;gap:18px;
+  scroll-behavior:smooth;
+}
+#chat-area::-webkit-scrollbar{width:5px}
+#chat-area::-webkit-scrollbar-thumb{background:var(--red-pale2);border-radius:5px}
+
+/* ════ WELCOME ════ */
+.welcome{
+  display:flex;flex-direction:column;align-items:center;
+  text-align:center;padding:28px 16px 8px;gap:12px;
+  animation:fadeUp .5s ease both;
+}
+.welcome-icon{
+  width:68px;height:68px;border-radius:22px;
+  background:linear-gradient(135deg,var(--red) 0%,var(--red-l) 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--sh-md);
+}
+.welcome-icon svg{width:36px;height:36px;fill:#fff}
+.welcome h2{font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:900;color:var(--red-d)}
+.welcome p{font-size:.88rem;color:var(--g500);max-width:340px;line-height:1.65}
+.suggestions{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:6px}
+.sug{
+  background:var(--white);border:1.5px solid var(--red);
+  color:var(--red-d);border-radius:20px;padding:6px 14px;
+  font-size:.78rem;font-weight:500;cursor:pointer;
+  transition:all .18s;font-family:'DM Sans',sans-serif;
+}
+.sug:hover{background:var(--red);color:#fff;transform:translateY(-2px);box-shadow:var(--sh-sm)}
+
+/* ════ BUBBLES ════ */
+.msg-row{display:flex;gap:9px;align-items:flex-end;animation:fadeUp .3s ease both}
+.msg-row.user{flex-direction:row-reverse}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.avatar{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;font-weight:700;
+}
+.avatar.ai{background:linear-gradient(135deg,var(--red),var(--red-l));color:#fff;box-shadow:var(--sh-sm)}
+.avatar.user{background:var(--g700);color:#fff}
+.bubble{
+  max-width:74%;padding:11px 15px;
+  border-radius:18px;line-height:1.7;
+  word-break:break-word;font-size:.92rem;
+}
+.bubble.ai{
+  background:var(--white);
+  border:1.5px solid var(--g200);
+  border-bottom-left-radius:4px;
+  box-shadow:var(--sh-sm);color:var(--g800);
+}
+.bubble.user{
+  background:linear-gradient(135deg,var(--red) 0%,var(--red-l) 100%);
+  color:#fff;border-bottom-right-radius:4px;
+  box-shadow:var(--sh-md);
+}
+/* markdown inside bubbles */
+.bubble p{margin:.25em 0}
+.bubble p:first-child{margin-top:0}
+.bubble p:last-child{margin-bottom:0}
+.bubble h1,.bubble h2,.bubble h3{
+  font-family:'Playfair Display',serif;
+  color:var(--red-d);margin:.5em 0 .25em;font-weight:700;
+}
+.bubble.user h1,.bubble.user h2,.bubble.user h3{color:#fff}
+.bubble ul,.bubble ol{padding-left:1.3em;margin:.3em 0}
+.bubble li{margin:.2em 0}
+.bubble code{
+  background:rgba(0,0,0,.07);
+  padding:1px 5px;border-radius:4px;
+  font-family:'JetBrains Mono',monospace;font-size:.82em;
+}
+.bubble.user code{background:rgba(255,255,255,.2)}
+.bubble pre{
+  background:var(--g900);color:#F8F8F2;
+  border-radius:10px;padding:12px 14px;
+  overflow-x:auto;margin:.5em 0;
+  font-family:'JetBrains Mono',monospace;font-size:.81em;
+  line-height:1.55;
+}
+.bubble pre code{background:none;padding:0;font-size:1em;color:inherit}
+.bubble blockquote{
+  border-left:3px solid var(--red);
+  padding-left:10px;color:var(--g500);
+  font-style:italic;margin:.4em 0;
+}
+.bubble table{border-collapse:collapse;width:100%;margin:.4em 0;font-size:.85em}
+.bubble th{background:var(--red-pale);color:var(--red-d);padding:6px 10px;border:1px solid var(--g200)}
+.bubble td{padding:5px 10px;border:1px solid var(--g200)}
+.bubble tr:nth-child(even) td{background:var(--g100)}
+.bubble strong{font-weight:600}
+.bubble a{color:var(--red);text-decoration:underline}
+.bubble.user a{color:#FFD0D8}
+/* typing */
+.typing-dots{display:flex;gap:5px;align-items:center;padding:5px 2px}
+.typing-dots span{width:7px;height:7px;border-radius:50%;background:var(--red-l);animation:bounce .9s ease-in-out infinite}
+.typing-dots span:nth-child(2){animation-delay:.15s}
+.typing-dots span:nth-child(3){animation-delay:.30s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-6px);opacity:1}}
+/* copy btn */
+.bubble-wrap{position:relative;max-width:74%}
+.copy-btn{
+  position:absolute;top:6px;right:6px;
+  background:var(--red-pale);border:1px solid var(--red-pale2);
+  border-radius:6px;padding:3px 7px;
+  font-size:.68rem;font-weight:600;color:var(--red-d);
+  cursor:pointer;opacity:0;transition:opacity .2s;
+  font-family:'DM Sans',sans-serif;
+}
+.bubble-wrap:hover .copy-btn{opacity:1}
+.copy-btn.copied{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* ════ INPUT BAR ════ */
+.input-zone{
+  background:var(--white);
+  border-top:2px solid var(--g100);
+  padding:12px 16px 8px;
+  flex-shrink:0;
+  box-shadow:0 -4px 16px rgba(200,16,46,.06);
+  transition:background .3s;
+}
+.input-row{display:flex;align-items:flex-end;gap:9px}
+#user-input{
+  flex:1;background:var(--g100);
+  border:1.5px solid transparent;border-radius:22px;
+  padding:10px 16px;
+  font-size:.91rem;font-family:'DM Sans',sans-serif;
+  color:var(--g800);resize:none;outline:none;
+  max-height:130px;overflow-y:auto;line-height:1.55;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+#user-input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.1);background:var(--white)}
+#user-input::placeholder{color:var(--g400)}
+#send-btn{
+  width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(135deg,var(--red) 0%,var(--red-l) 100%);
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--sh-sm);
+  transition:transform .18s,box-shadow .18s,opacity .18s;
+  flex-shrink:0;
+}
+#send-btn:hover:not(:disabled){transform:scale(1.08);box-shadow:var(--sh-md)}
+#send-btn:active:not(:disabled){transform:scale(.94)}
+#send-btn:disabled{opacity:.45;cursor:not-allowed}
+#send-btn svg{width:19px;height:19px;fill:#fff;margin-left:2px}
+.input-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:5px 2px 0;
+}
+.char-count{font-size:.68rem;color:var(--g400)}
+.hint{font-size:.68rem;color:var(--g400)}
+/* overlay */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.35);
+  z-index:40;opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.overlay.show{opacity:1;pointer-events:all}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+    </div>
+    <div class="brand-text">
+      <div class="brand-name">Yashmiq Chat AI</div>
+      <div class="brand-sub">Pembantu Pintar Anda</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-pill"><div class="dot"></div>Dalam Talian</div>
+    <button class="icon-btn" id="settings-btn" title="Tetapan" onclick="toggleSettings()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+    </button>
+    <button class="icon-btn" id="clear-btn" title="Kosongkan chat" onclick="clearChat()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="toggleSettings()"></div>
+
+<!-- APP BODY -->
+<div class="app-body">
+
+  <!-- SETTINGS PANEL -->
+  <div class="settings-panel" id="settings-panel">
+    <div class="sp-header">
+      <div class="sp-title">⚙️ Tetapan</div>
+      <button class="sp-close" onclick="toggleSettings()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <div class="sp-body">
+
+      <!-- AI Persona -->
+      <div class="sp-section">
+        <div class="sp-label">🤖 Keperibadian AI</div>
+        <div class="sp-row">
+          <div><div class="sp-row-label">Nama AI</div><div class="sp-row-sub">Dipaparkan dalam chat</div></div>
+          <input id="set-name" type="text" value="Yashmiq"
+            style="width:100px;background:var(--g100);border:1.5px solid var(--g200);border-radius:8px;padding:6px 10px;font-size:.83rem;color:var(--g800);outline:none;font-family:'DM Sans',sans-serif"
+            oninput="applySettings()"/>
+        </div>
+        <div class="sp-row">
+          <div><div class="sp-row-label">Gaya Bahasa</div></div>
+          <select class="sp-select" id="set-tone" onchange="applySettings()">
+            <option value="mesra">Mesra & Santai</option>
+            <option value="formal">Formal & Profesional</option>
+            <option value="ringkas">Ringkas & Padat</option>
+            <option value="detail">Terperinci & Mendalam</option>
+          </select>
+        </div>
+        <div class="sp-row">
+          <div><div class="sp-row-label">Bahasa Utama</div></div>
+          <select class="sp-select" id="set-lang" onchange="applySettings()">
+            <option value="auto">Auto Detect</option>
+            <option value="ms">Bahasa Melayu</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </div>
+      <hr class="sp-divider"/>
+
+      <!-- Model -->
+      <div class="sp-section">
+        <div class="sp-label">🧠 Model AI</div>
+        <div class="sp-row">
+          <div><div class="sp-row-label">Model</div><div class="sp-row-sub">Versi Claude Sonnet</div></div>
+          <select class="sp-select" id="set-model" onchange="applySettings()">
+            <option value="claude-sonnet-4-20250514" selected>Sonnet 4 (Terbaru)</option>
+            <option value="claude-haiku-4-5-20251001">Haiku 4.5 (Laju)</option>
+          </select>
+        </div>
+        <div class="sp-row">
+          <div><div class="sp-row-label">Panjang Jawapan</div><div class="sp-row-sub" id="tok-label">1000 token</div></div>
+          <input type="range" class="sp-range" id="set-tokens" min="300" max="4000" step="100" value="1000"
+            oninput="updateTokenLabel(this)"/>
+        </div>
+      </div>
+      <hr class="sp-divider"/>
+
+      <!-- Paparan -->
+      <div class="sp-section">
+        <div class="sp-label">🎨 Paparan</div>
+        <div class="sp-row">
+          <div><div class="sp-row-label">Mod Gelap</div></div>
+          <label class="toggle"><input type="checkbox" id="set-dark" onchange="applyTheme()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="sp-row">
+          <div><div class="sp-row-label">Saiz Fon</div></div>
+          <select class="sp-select" id="set-fontsize" onchange="applyFontSize()">
+            <option value="13px">Kecil</option>
+            <option value="15px" selected>Sederhana</option>
+            <option value="17px">Besar</option>
+          </select>
+        </div>
+        <div class="sp-row">
+          <div><div class="sp-row-label">Bunyi Notifikasi</div></div>
+          <label class="toggle"><input type="checkbox" id="set-sound"><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+      <hr class="sp-divider"/>
+
+      <!-- Ciri-ciri -->
+      <div class="sp-section">
+        <div class="sp-label">✨ Ciri-ciri</div>
+        <div class="sp-row">
+          <div><div class="sp-row-label">Render Markdown</div><div class="sp-row-sub">Format teks, kod, jadual</div></div>
+          <label class="toggle"><input type="checkbox" id="set-md" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="sp-row">
+          <div><div class="sp-row-label">Ingat Konteks</div><div class="sp-row-sub">Simpan sejarah perbualan</div></div>
+          <label class="toggle"><input type="checkbox" id="set-ctx" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="sp-row">
+          <div><div class="sp-row-label">Butang Salin</div><div class="sp-row-sub">Salin jawapan AI</div></div>
+          <label class="toggle"><input type="checkbox" id="set-copy" checked><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+      <hr class="sp-divider"/>
+
+      <!-- Arahan Khas -->
+      <div class="sp-section">
+        <div class="sp-label">📝 Arahan Khas (Custom Prompt)</div>
+        <textarea id="set-system" rows="4"
+          placeholder="Contoh: Sentiasa jawab dalam poin-poin. Guna bahasa Malaysia baku..."
+          style="width:100%;background:var(--g100);border:1.5px solid var(--g200);border-radius:10px;padding:9px 12px;font-size:.82rem;font-family:'DM Sans',sans-serif;color:var(--g800);outline:none;resize:vertical;line-height:1.55;transition:border-color .2s"
+          onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--g200)'"
+        ></textarea>
+      </div>
+      <hr class="sp-divider"/>
+
+      <!-- Tindakan -->
+      <div class="sp-section">
+        <div class="sp-label">🗑️ Tindakan</div>
+        <button class="sp-danger-btn" onclick="clearChat();toggleSettings()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+          Kosongkan Semua Perbualan
+        </button>
+      </div>
+
+      <div class="sp-info">
+        <strong>Yashmiq Chat AI</strong> dikuasakan oleh Claude Sonnet dari Anthropic.<br>
+        Semua perbualan adalah peribadi dan tidak disimpan selepas sesi ditutup.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div id="chat-wrap">
+    <div id="chat-area">
+      <div class="welcome" id="welcome-screen">
+        <div class="welcome-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+        </div>
+        <h2>Halo! Saya Yashmiq 👋</h2>
+        <p>AI pembantu pintar anda. Tanya apa sahaja dalam mana-mana bahasa — saya sedia membantu!</p>
+        <div class="suggestions">
+          <button class="sug" onclick="useSug(this)">Apa itu kecerdasan buatan?</button>
+          <button class="sug" onclick="useSug(this)">Tulis esei tentang alam sekitar</button>
+          <button class="sug" onclick="useSug(this)">Selesaikan masalah matematik</button>
+          <button class="sug" onclick="useSug(this)">Cadangkan idea perniagaan</button>
+          <button class="sug" onclick="useSug(this)">Explain quantum computing</button>
+          <button class="sug" onclick="useSug(this)">Bantu saya buat resume</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INPUT -->
+    <div class="input-zone">
+      <div class="input-row">
+        <textarea id="user-input" rows="1"
+          placeholder="Taip mesej anda di sini… (Enter hantar, Shift+Enter baris baru)"
+          onkeydown="handleKey(event)" oninput="onInput(this)"></textarea>
+        <button id="send-btn" onclick="sendMessage()" title="Hantar">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+      <div class="input-footer">
+        <span class="char-count" id="char-count">0 / 4000</span>
+        <span class="hint">Enter = Hantar · Shift+Enter = Baris baru</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════
+// STATE
+// ════════════════════════════════════
+let messages = [];
+let isLoading = false;
+const MAX_CHARS = 4000;
+
+// ════════════════════════════════════
+// MARKED CONFIG
+// ════════════════════════════════════
+marked.setOptions({
+  breaks: true,
+  gfm: true,
+  pedantic: false,
+});
+
+// ════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════
+function getSettings() {
+  return {
+    name:     document.getElementById('set-name').value.trim() || 'Yashmiq',
+    tone:     document.getElementById('set-tone').value,
+    lang:     document.getElementById('set-lang').value,
+    model:    document.getElementById('set-model').value,
+    tokens:   parseInt(document.getElementById('set-tokens').value),
+    dark:     document.getElementById('set-dark').checked,
+    fontsize: document.getElementById('set-fontsize').value,
+    sound:    document.getElementById('set-sound').checked,
+    markdown: document.getElementById('set-md').checked,
+    context:  document.getElementById('set-ctx').checked,
+    copyBtn:  document.getElementById('set-copy').checked,
+    system:   document.getElementById('set-system').value.trim(),
+  };
+}
+
+function applySettings() { /* triggered by inputs — nothing extra needed */ }
+
+function applyTheme() {
+  const dark = document.getElementById('set-dark').checked;
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : '');
+}
+
+function applyFontSize() {
+  const sz = document.getElementById('set-fontsize').value;
+  document.documentElement.style.setProperty('--font-size', sz);
+}
+
+function updateTokenLabel(el) {
+  const v = parseInt(el.value);
+  document.getElementById('tok-label').textContent = v + ' token';
+  // update range gradient
+  const pct = ((v - 300) / (4000 - 300) * 100).toFixed(1);
+  el.style.setProperty('--pct', pct + '%');
+}
+// init range
+updateTokenLabel(document.getElementById('set-tokens'));
+
+// ════════════════════════════════════
+// SETTINGS PANEL TOGGLE
+// ════════════════════════════════════
+function toggleSettings() {
+  const panel = document.getElementById('settings-panel');
+  const overlay = document.getElementById('overlay');
+  const open = panel.classList.toggle('open');
+  overlay.classList.toggle('show', open);
+}
+
+// ════════════════════════════════════
+// SYSTEM PROMPT BUILDER
+// ════════════════════════════════════
+function buildSystemPrompt(s) {
+  const toneMap = {
+    mesra:  'Gunakan gaya bahasa yang mesra, santai, dan menggunakan emoji secukupnya.',
+    formal: 'Gunakan gaya bahasa yang formal, sopan, dan profesional. Elakkan emoji.',
+    ringkas:'Berikan jawapan yang ringkas dan padat. Langsung ke poin utama.',
+    detail: 'Berikan jawapan yang sangat terperinci, mendalam, dan komprehensif dengan contoh-contoh.',
+  };
+  const langMap = {
+    auto: 'Jawab dalam bahasa yang sama dengan bahasa yang digunakan oleh pengguna (Bahasa Melayu atau English).',
+    ms:   'Sentiasa jawab dalam Bahasa Melayu, walaupun soalan dalam bahasa lain.',
+    en:   'Always respond in English, even if the question is in another language.',
+  };
+  let sys = `Kamu adalah ${s.name} Chat AI — pembantu kecerdasan buatan yang bijak, tepat, dan boleh dipercayai. Kamu boleh menjawab SEMUA jenis soalan termasuk sains, matematik, sejarah, teknologi, bahasa, kreatif, perniagaan, perubatan (untuk maklumat umum), undang-undang (untuk maklumat umum), dan banyak lagi.
+
+${langMap[s.lang]}
+${toneMap[s.tone]}
+
+Panduan penting:
+- Berikan jawapan yang TEPAT dan BENAR berdasarkan pengetahuan terkini kamu
+- Jika tidak tahu, akui dengan jujur dan cadangkan sumber yang boleh membantu
+- Untuk matematik, tunjukkan langkah penyelesaian dengan jelas
+- Untuk kod, gunakan blok kod dengan sintaks highlighting yang betul
+- Untuk soalan fakta, berikan jawapan yang tepat dan terperinci
+- Nama kamu adalah ${s.name} dan kamu dibuat untuk membantu semua pengguna`;
+
+  if (s.system) {
+    sys += `\n\nArahan tambahan daripada pengguna:\n${s.system}`;
+  }
+  return sys;
+}
+
+// ════════════════════════════════════
+// INPUT HELPERS
+// ════════════════════════════════════
+function onInput(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 130) + 'px';
+  const len = el.value.length;
+  const cc = document.getElementById('char-count');
+  cc.textContent = len + ' / ' + MAX_CHARS;
+  cc.style.color = len > MAX_CHARS * .9 ? 'var(--red)' : 'var(--g400)';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function useSug(btn) {
+  document.getElementById('user-input').value = btn.textContent;
+  onInput(document.getElementById('user-input'));
+  sendMessage();
+}
+
+function scrollBottom() {
+  const ca = document.getElementById('chat-area');
+  ca.scrollTop = ca.scrollHeight;
+}
+
+// ════════════════════════════════════
+// RENDER
+// ════════════════════════════════════
+function renderContent(text, role) {
+  const s = getSettings();
+  if (!s.markdown || role === 'user') {
+    // plain text with basic escaping for user, markdown for AI
+    if (role === 'user') {
+      return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+    }
+  }
+  // parse markdown (already imported marked)
+  try {
+    return marked.parse(text);
+  } catch(e) {
+    return text.replace(/\n/g,'<br>');
+  }
+}
+
+function appendBubble(role, text) {
+  const s = getSettings();
+  const ca = document.getElementById('chat-area');
+
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + role;
+
+  const av = document.createElement('div');
+  av.className = 'avatar ' + role;
+  av.textContent = role === 'ai' ? (s.name[0] || 'Y').toUpperCase() : '👤';
+
+  if (s.copyBtn && role === 'ai') {
+    const wrap = document.createElement('div');
+    wrap.className = 'bubble-wrap';
+
+    const bub = document.createElement('div');
+    bub.className = 'bubble ' + role;
+    bub.innerHTML = renderContent(text, role);
+
+    const cpBtn = document.createElement('button');
+    cpBtn.className = 'copy-btn';
+    cpBtn.textContent = 'Salin';
+    cpBtn.onclick = () => {
+      navigator.clipboard.writeText(text).then(() => {
+        cpBtn.textContent = '✓ Disalin';
+        cpBtn.classList.add('copied');
+        setTimeout(() => { cpBtn.textContent = 'Salin'; cpBtn.classList.remove('copied'); }, 2000);
+      }).catch(() => {});
+    };
+
+    wrap.appendChild(bub);
+    wrap.appendChild(cpBtn);
+    row.appendChild(av);
+    row.appendChild(wrap);
+  } else {
+    const bub = document.createElement('div');
+    bub.className = 'bubble ' + role;
+    bub.innerHTML = renderContent(text, role);
+    if (role === 'ai') { row.appendChild(av); row.appendChild(bub); }
+    else               { row.appendChild(bub); row.appendChild(av); }
+  }
+
+  ca.appendChild(row);
+  scrollBottom();
+}
+
+function showTyping() {
+  const ca = document.getElementById('chat-area');
+  const s = getSettings();
+  const row = document.createElement('div');
+  row.className = 'msg-row ai'; row.id = 'typing-row';
+  const av = document.createElement('div');
+  av.className = 'avatar ai'; av.textContent = (s.name[0] || 'Y').toUpperCase();
+  const bub = document.createElement('div');
+  bub.className = 'bubble ai';
+  bub.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+  row.appendChild(av); row.appendChild(bub);
+  ca.appendChild(row);
+  scrollBottom();
+}
+function hideTyping() {
+  const el = document.getElementById('typing-row');
+  if (el) el.remove();
+}
+
+function hideWelcome() {
+  const w = document.getElementById('welcome-screen');
+  if (w) w.style.display = 'none';
+}
+
+function clearChat() {
+  messages = [];
+  const ca = document.getElementById('chat-area');
+  ca.innerHTML = '';
+  const w = document.getElementById('welcome-screen');
+  if (w) { w.style.display = 'flex'; ca.appendChild(w); }
+}
+
+// ════════════════════════════════════
+// SOUND
+// ════════════════════════════════════
+function playPing() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'sine'; osc.frequency.value = 880;
+    gain.gain.setValueAtTime(.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .3);
+    osc.start(); osc.stop(ctx.currentTime + .3);
+  } catch(e) {}
+}
+
+// ════════════════════════════════════
+// MAIN SEND
+// ════════════════════════════════════
+async function sendMessage() {
+  const inp = document.getElementById('user-input');
+  const sendBtn = document.getElementById('send-btn');
+  const text = inp.value.trim();
+  if (!text || isLoading) return;
+  if (text.length > MAX_CHARS) {
+    alert('Mesej terlalu panjang! Sila pendekkan kepada ' + MAX_CHARS + ' aksara.');
+    return;
+  }
+
+  const s = getSettings();
+  hideWelcome();
+  isLoading = true;
+  sendBtn.disabled = true;
+  inp.value = '';
+  inp.style.height = 'auto';
+  document.getElementById('char-count').textContent = '0 / ' + MAX_CHARS;
+
+  appendBubble('user', text);
+
+  if (s.context) {
+    messages.push({ role: 'user', content: text });
+  } else {
+    messages = [{ role: 'user', content: text }];
+  }
+
+  showTyping();
+
+  try {
+    const body = {
+      model: s.model,
+      max_tokens: s.tokens,
+      system: buildSystemPrompt(s),
+      messages: messages,
+    };
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    let errMsg = '';
+    if (!res.ok) {
+      let errData = {};
+      try { errData = await res.json(); } catch(e) {}
+      if (res.status === 401) errMsg = 'Masalah pengesahan API. Sila muat semula halaman.';
+      else if (res.status === 429) errMsg = 'Terlalu banyak permintaan. Sila tunggu sebentar dan cuba lagi.';
+      else if (res.status === 500) errMsg = 'Masalah pelayan. Sila cuba lagi dalam beberapa saat.';
+      else errMsg = errData.error?.message || ('Ralat HTTP ' + res.status);
+      throw new Error(errMsg);
+    }
+
+    const data = await res.json();
+    const reply = (data.content || [])
+      .filter(b => b.type === 'text')
+      .map(b => b.text)
+      .join('') || 'Maaf, tiada jawapan diterima. Sila cuba lagi.';
+
+    hideTyping();
+    appendBubble('ai', reply);
+
+    if (s.context) {
+      messages.push({ role: 'assistant', content: reply });
+    }
+
+    if (s.sound) playPing();
+
+  } catch (err) {
+    hideTyping();
+    const errText = '⚠️ **Ralat:** ' + (err.message || 'Masalah sambungan. Sila semak internet anda dan cuba lagi.');
+    appendBubble('ai', errText);
+  } finally {
+    isLoading = false;
+    sendBtn.disabled = false;
+    inp.focus();
+  }
+}
+
+// auto-focus
+document.getElementById('user-input').focus();
+</script>
+</body>
+</html>
